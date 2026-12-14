@@ -66,7 +66,7 @@
     view.addEventListener('click', ev => {
       const p = ev.target.closest('.p'); $$('.p.on').forEach(x => x.classList.remove('on'));
       if (!p || moved) { if (p) ev.preventDefault(); if (!moved) mc.hidden = true; return; }
-      ev.preventDefault(); p.classList.add('on'); mc.href = p.href; mc.querySelector('img').src = `cards/${p.dataset.slug}-s.webp`; mc.querySelector('b').textContent = p.dataset.t; mc.querySelector('small').textContent = p.dataset.s; mc.hidden = false;
+      ev.preventDefault(); p.classList.add('on'); mc.href = p.href; mc.querySelector('img').src = `pins/${p.dataset.slug}.webp`; mc.querySelector('b').textContent = p.dataset.t; mc.querySelector('small').textContent = p.dataset.s; mc.hidden = false;
     });
     $$('.f').forEach(f => f.addEventListener('click', () => { const on = f.getAttribute('aria-pressed') !== 'true'; f.setAttribute('aria-pressed', on); $$('.p.' + f.dataset.c).forEach(p => p.hidden = !on); }));
     // новые точки появляются сами: карта сверяется с сайтом, место и приближение не сбиваются

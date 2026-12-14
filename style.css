@@ -161,7 +161,7 @@ footer{background:#0f0722;color:var(--mute);font-size:15px;padding:28px 0}footer
 .zoomers{position:absolute;right:24px;top:14px;z-index:4;display:grid;gap:6px}
 .zoomers button{width:46px;height:46px;font:600 26px/1 Oswald,sans-serif;border:0;border-radius:8px;background:var(--bg);color:#fff;cursor:pointer}
 #mapcard{position:absolute;left:14px;bottom:24px;z-index:4;width:min(340px,calc(100% - 28px));background:var(--bg);border-radius:12px;overflow:hidden;text-decoration:none;box-shadow:0 10px 30px #0008}
-#mapcard img{width:100%;aspect-ratio:5/2;object-fit:cover}#mapcard span{display:block;padding:12px 16px 14px}
+#mapcard img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}#mapcard span{display:block;padding:12px 16px 14px}
 #mapcard b{display:block;font:500 19px/1.25 Oswald,sans-serif}#mapcard small{display:block;color:var(--mute);font-size:15px}#mapcard em{color:var(--peach);font-style:normal;font-weight:600}
 #zoom{border:0;padding:0;background:none;width:100vw;height:100vh;max-width:none;max-height:none}
 #zoom::backdrop{background:#0b0420ee}
