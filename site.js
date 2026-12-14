@@ -11,6 +11,7 @@
     const p = $('.prog');
     if (p) { const t = +p.dataset.total; p.hidden = !done.size; p.querySelector('b').textContent = `Найдено ${done.size} из ${t}`; p.querySelector('i').style.width = Math.min(100, done.size / t * 100) + '%'; }
   };
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) document.body.classList.add('ios');
   paint();
   $('.find')?.addEventListener('click', ev => { const s = ev.currentTarget.dataset.slug; done.has(s) ? done.delete(s) : done.add(s); save(); paint(); });
   $('#hide')?.addEventListener('change', ev => document.body.classList.toggle('hiding', ev.target.checked));
