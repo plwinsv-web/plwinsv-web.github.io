@@ -23,6 +23,21 @@
     ev.currentTarget.replaceWith(f);
   });
 
+  // большой ролик: играет на месте картинки, части переключают секунду; с карты открывается поверх неё
+  const tube = (id, s) => { const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&start=${s}`; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.title = 'Видео'; f.referrerPolicy = 'strict-origin-when-cross-origin'; return f; };
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest('button[data-film]'); if (!b) return; const { film, sec } = b.dataset;
+    if (b.closest('#mapcard')) {
+      if ('shut' in b.closest('#mapcard').dataset) { open(`https://www.youtube.com/watch?v=${film}&t=${sec}s`, '_blank', 'noopener'); return; }
+      const d = document.createElement('dialog'); d.className = 'cine'; d.innerHTML = '<button>Закрыть</button><div></div>'; d.lastChild.append(tube(film, sec));
+      d.addEventListener('click', e => { if (e.target === d || e.target.tagName === 'BUTTON') d.close(); }); d.addEventListener('close', () => d.remove());
+      document.body.append(d); d.showModal(); return;
+    }
+    const box = b.closest('.film'), scr = box.querySelector('.screen'); scr.replaceChildren(tube(film, sec));
+    box.querySelectorAll('.part').forEach(p => p.classList.toggle('on', p.dataset.sec === sec));
+    const r = scr.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) scr.scrollIntoView({ block: 'center' });
+  });
+
   $$('.copy').forEach(b => b.addEventListener('click', async () => {
     const t = b.textContent; try { await navigator.clipboard.writeText(t); } catch { return; }
     b.style.minWidth = b.offsetWidth + 'px'; b.textContent = 'Готово'; setTimeout(() => b.textContent = t, 900);
@@ -58,7 +73,8 @@
     const set = k => { const n = Math.min(5, Math.max(1, k)), cx = (view.scrollLeft + view.clientWidth / 2) / inner.offsetWidth, cy = (view.scrollTop + view.clientHeight / 2) / inner.offsetHeight; z = n; inner.style.width = n * 100 + '%'; view.scrollTo({ left: cx * inner.offsetWidth - view.clientWidth / 2, top: cy * inner.offsetHeight - view.clientHeight / 2, behavior: 'instant' }); };
     if (innerWidth < 720) z = 2; set(z); view.scrollTo({ left: (inner.offsetWidth - view.clientWidth) / 2, top: inner.offsetHeight * .22, behavior: 'instant' });
     $('#zin').onclick = () => set(z * 1.5); $('#zout').onclick = () => set(z / 1.5);
-    $$('.p').forEach(p => { p.classList.toggle('done', done.has(p.dataset.slug)); });
+    const group = p => JSON.parse(p.dataset.g), off = new Set(), dress = p => { const g = group(p); p.hidden = g.every(r => off.has(r[3])); p.classList.toggle('done', g.every(r => done.has(r[0]))); };
+    $$('.p').forEach(dress);
     let drag = null, moved = false;
     view.addEventListener('pointerdown', ev => { moved = false; if (ev.pointerType === 'mouse') drag = [ev.clientX, ev.clientY, view.scrollLeft, view.scrollTop]; });
     addEventListener('pointermove', ev => { if (!drag) return; const dx = ev.clientX - drag[0], dy = ev.clientY - drag[1]; if (Math.abs(dx) + Math.abs(dy) > 5) { moved = true; view.classList.add('drag'); } if (moved) view.scrollTo({ left: drag[2] - dx, top: drag[3] - dy, behavior: 'instant' }); });
@@ -67,9 +83,13 @@
     view.addEventListener('click', ev => {
       const p = ev.target.closest('.p'); $$('.p.on').forEach(x => x.classList.remove('on'));
       if (!p || moved) { if (p) ev.preventDefault(); if (!moved) mc.hidden = true; return; }
-      ev.preventDefault(); p.classList.add('on'); mc.href = p.href; mc.querySelector('img').src = `pins/${p.dataset.slug}.webp`; mc.querySelector('b').textContent = p.dataset.t; mc.querySelector('small').textContent = p.dataset.s; mc.hidden = false;
+      ev.preventDefault(); p.classList.add('on'); const g = group(p), one = g.length === 1;
+      const play = s => s && mc.dataset.film ? `<button data-film="${mc.dataset.film}" data-sec="${s}">Видео с ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</button>` : '';
+      mc.classList.toggle('list', !one); mc.scrollTop = 0;
+      mc.innerHTML = (one ? '' : `<p>Здесь ${g.length} ${g.length < 5 ? 'гайда' : 'гайдов'}</p>`) + g.map(([s, t, sub, , v]) => `<div><a href="g/${s}.html"><img src="pins/${s}.webp" alt=""><span><b>${esc(t)}</b><small>${esc(sub)}</small>${one ? '<em>Открыть гайд</em>' : ''}</span></a>${play(v)}</div>`).join('');
+      mc.hidden = false;
     });
-    $$('.f').forEach(f => f.addEventListener('click', () => { const on = f.getAttribute('aria-pressed') !== 'true'; f.setAttribute('aria-pressed', on); $$('.p.' + f.dataset.c).forEach(p => p.hidden = !on); }));
+    $$('.f').forEach(f => f.addEventListener('click', () => { const on = f.getAttribute('aria-pressed') !== 'true'; f.setAttribute('aria-pressed', on); on ? off.delete(f.dataset.c) : off.add(f.dataset.c); $$('.p').forEach(dress); }));
     // новые точки появляются сами: карта сверяется с сайтом, место и приближение не сбиваются
     let busy = false, last = Date.now();
     window.freshMap = async () => {
@@ -78,10 +98,10 @@
         const r = await fetch('karta.html', { cache: 'no-cache' }); if (!r.ok) return;
         const d = new DOMParser().parseFromString(await r.text(), 'text/html'), now = [...d.querySelectorAll('#mapin .p')];
         last = Date.now(); if (!now.length) return;
-        const key = p => [p.getAttribute('href'), p.getAttribute('style'), p.dataset.t, p.dataset.s].join('|');
+        const key = p => [p.getAttribute('href'), p.getAttribute('style'), p.dataset.g].join('|');
         if (now.map(key).join() === [...$$('#mapin .p')].map(key).join()) return;
-        $$('#mapin .p').forEach(p => p.remove()); mc.hidden = true;
-        now.forEach(p => { const b = $('.f.' + p.classList[1]); p.hidden = b?.getAttribute('aria-pressed') === 'false'; p.classList.toggle('done', done.has(p.dataset.slug)); inner.append(document.adoptNode(p)); });
+        $$('#mapin .p').forEach(p => p.remove()); mc.hidden = true; const nc = d.querySelector('#mapcard'); if (nc) { mc.dataset.film = nc.dataset.film || ''; mc.toggleAttribute('data-shut', nc.hasAttribute('data-shut')); }
+        now.forEach(p => { dress(p); inner.append(document.adoptNode(p)); });
         d.querySelectorAll('.f').forEach(f => { const i = $('.f.' + f.dataset.c + ' i'); if (i) i.textContent = f.querySelector('i').textContent; });
       } catch { } finally { busy = false; }
     };
