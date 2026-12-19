@@ -75,7 +75,8 @@ main section{margin-top:52px}
 .card:hover h2,.card:hover h3{color:var(--peach)}
 .sub{color:var(--mute);font-size:15px}
 .tag,.ok{position:absolute;top:8px;font:600 15px/1 Oswald,sans-serif;padding:6px 9px;border-radius:5px;background:var(--bg)}
-.tag{left:8px}.tag.code{background:var(--sand);color:#2a0f3d}
+.tag{left:8px}.tag.code{background:var(--sand);color:#2a0f3d}.tag.kind{background:rgba(21,11,46,.82);color:#ffd9a8;letter-spacing:.02em}
+.fact{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);font:600 14px/1.15 Oswald,sans-serif;padding:5px 8px;border-radius:5px;background:var(--hot);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ok{right:8px;background:var(--hot);display:none}
 .done .ok{display:block}.card.done .pic img{opacity:.45}.hiding .done{display:none}
 .all{margin-top:18px!important}.all a{font-weight:600}
@@ -175,7 +176,7 @@ footer{background:#0f0722;color:var(--mute);font-size:15px;padding:28px 0}footer
 main section{margin-top:40px}.hero .wrap{padding-block:90px 20px}
 .hero.home{min-height:560px;align-items:flex-end}.home::after{background:linear-gradient(#150b2e00 25%,#150b2ed9 62%,#150b2e)}.home>img{object-position:64% 0;height:74%}.home .wrap{padding-block:200px 10px}
 .tiles,.grid,.more .grid{grid-template-columns:repeat(2,1fr);gap:20px 12px}.tiles{gap:10px}.tile b{font-size:19px}.tile span{padding:9px}.tile i{position:absolute;top:7px;right:7px;font-size:14px}
-.card h2,.card h3{font-size:17px;hyphens:auto}.sub{font-size:14px}.tag,.ok{font-size:13px;padding:5px 7px}
+.card h2,.card h3{font-size:17px;hyphens:auto}.sub{font-size:14px}.tag,.ok{font-size:13px;padding:5px 7px}.fact{font-size:12px;padding:4px 6px}
 .post,.post.novideo{display:flex;flex-direction:column;align-items:stretch}.video{position:static;align-self:center;width:min(250px,74%)}
 .answer{font-size:18px}.where.one{grid-template-columns:minmax(0,1fr)}.where:not(.one){grid-template-columns:minmax(0,1fr)}.where.one .near{order:-1}.where.one .state{max-width:none}
 .steps li.pic{grid-template-columns:minmax(0,1fr)}.steps li>div{padding:15px 16px;grid-template-columns:42px 1fr}.steps li>div::before{font-size:38px}.steps .z{order:-1}.steps .z img{height:auto}
