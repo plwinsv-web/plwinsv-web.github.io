@@ -16,24 +16,24 @@
   $('.find')?.addEventListener('click', ev => { const s = ev.currentTarget.dataset.slug; done.has(s) ? done.delete(s) : done.add(s); save(); paint(); });
   $('#hide')?.addEventListener('change', ev => document.body.classList.toggle('hiding', ev.target.checked));
 
-  $('button.play')?.addEventListener('click', ev => {
+  // ролик с копией на Rutube играет оттуда: Rutube открывается и без VPN
+  const tube = (id, s = 0, rt = '') => {
     const f = document.createElement('iframe');
-    f.src = `https://www.youtube-nocookie.com/embed/${ev.currentTarget.dataset.id}?autoplay=1&playsinline=1&rel=0`;
-    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.title = 'Видео'; f.referrerPolicy = 'strict-origin-when-cross-origin';
-    ev.currentTarget.replaceWith(f);
-  });
+    f.src = rt ? `https://rutube.ru/play/embed/${rt}?autoplay=1${+s ? `&t=${s}` : ''}` : `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0${+s ? `&start=${s}` : ''}`;
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write'; f.allowFullscreen = true; f.title = 'Видео'; f.referrerPolicy = 'strict-origin-when-cross-origin'; return f;
+  };
+  $('button.play')?.addEventListener('click', ev => { const { id, rt } = ev.currentTarget.dataset; ev.currentTarget.replaceWith(tube(id, 0, rt)); });
 
   // большой ролик: играет на месте картинки, части переключают секунду; с карты открывается поверх неё
-  const tube = (id, s) => { const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&start=${s}`; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.title = 'Видео'; f.referrerPolicy = 'strict-origin-when-cross-origin'; return f; };
   document.addEventListener('click', ev => {
-    const b = ev.target.closest('button[data-film]'); if (!b) return; const { film, sec } = b.dataset;
+    const b = ev.target.closest('button[data-film]'); if (!b) return; const { film, sec } = b.dataset, rt = b.dataset.rt || b.closest('#mapcard')?.dataset.rt || '';
     if (b.closest('#mapcard')) {
       if ('shut' in b.closest('#mapcard').dataset) { open(`https://www.youtube.com/watch?v=${film}&t=${sec}s`, '_blank', 'noopener'); return; }
-      const d = document.createElement('dialog'); d.className = 'cine'; d.innerHTML = '<button>Закрыть</button><div></div>'; d.lastChild.append(tube(film, sec));
+      const d = document.createElement('dialog'); d.className = 'cine'; d.innerHTML = '<button>Закрыть</button><div></div>'; d.lastChild.append(tube(film, sec, rt));
       d.addEventListener('click', e => { if (e.target === d || e.target.tagName === 'BUTTON') d.close(); }); d.addEventListener('close', () => d.remove());
       document.body.append(d); d.showModal(); return;
     }
-    const box = b.closest('.film'), scr = box.querySelector('.screen'); scr.replaceChildren(tube(film, sec));
+    const box = b.closest('.film'), scr = box.querySelector('.screen'); scr.replaceChildren(tube(film, sec, rt));
     box.querySelectorAll('.part').forEach(p => p.classList.toggle('on', p.dataset.sec === sec));
     const r = scr.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) scr.scrollIntoView({ block: 'center' });
   });
