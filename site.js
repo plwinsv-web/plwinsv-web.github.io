@@ -26,7 +26,7 @@
     f.src = rt ? `https://rutube.ru/play/embed/${rt}?autoplay=1${+s ? `&t=${s}` : ''}` : `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0${+s ? `&start=${s}` : ''}`;
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write'; f.allowFullscreen = true; f.title = 'Видео'; f.referrerPolicy = 'strict-origin-when-cross-origin'; return f;
   };
-  $('button.play')?.addEventListener('click', async ev => { const b = ev.currentTarget, { id, rt } = b.dataset; b.replaceWith(tube(id, 0, rt && !(await ytOk) ? rt : '')); });
+  $('button.play')?.addEventListener('click', async ev => { const b = ev.currentTarget, { id, rt } = b.dataset; b.replaceWith(tube(id, 0, rt && (!id || !(await ytOk)) ? rt : '')); });
   $('.video .alt')?.addEventListener('click', ev => { const v = ev.currentTarget.closest('.video'); (v.querySelector('.play, iframe')).replaceWith(tube('', 0, ev.currentTarget.dataset.rt)); ev.currentTarget.remove(); });
 
   // большой ролик: играет на месте картинки, части переключают секунду; с карты открывается поверх неё
