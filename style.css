@@ -125,6 +125,7 @@ main .note{background:var(--panel2)}.note h2{margin-bottom:10px!important}.note 
 .find:hover,.find[aria-pressed=true]{background:var(--hot)}
 .video{grid-area:video;position:sticky;top:20px;align-self:start;text-align:center;font-size:15px}
 .video>a:not(.play){display:inline-block;margin-top:10px;color:var(--mute)}
+.video .alt{display:block;width:100%;margin-top:10px;padding:9px 10px;border:1px solid var(--hot);border-radius:10px;background:none;color:#fff;font:inherit;cursor:pointer}.video .alt:hover{background:var(--hot)}
 .play{position:relative;display:block;width:100%;padding:0;border:0;border-radius:14px;overflow:hidden;cursor:pointer;background:var(--panel);aspect-ratio:9/16;color:#fff}
 .play img,.soon img{width:100%;height:100%;object-fit:cover}
 .play b{position:absolute;inset:auto 12px 18px;font:400 27px/1 Pricedown,Oswald,sans-serif;text-shadow:0 2px 0 #150b2e}

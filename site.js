@@ -16,17 +16,23 @@
   $('.find')?.addEventListener('click', ev => { const s = ev.currentTarget.dataset.slug; done.has(s) ? done.delete(s) : done.add(s); save(); paint(); });
   $('#hide')?.addEventListener('change', ev => document.body.classList.toggle('hiding', ev.target.checked));
 
-  // ролик с копией на Rutube играет оттуда: Rutube открывается и без VPN
+  // YouTube основной. Если его видеосервер у посетителя не отвечает (без VPN в России), играет копия с Rutube
+  const ytOk = $('[data-rt]') ? new Promise(res => {
+    const t = setTimeout(() => res(false), 2500);
+    fetch('https://redirector.googlevideo.com/generate_204', { mode: 'no-cors', cache: 'no-store' }).then(() => res(true), () => res(false)).finally(() => clearTimeout(t));
+  }) : Promise.resolve(true);
   const tube = (id, s = 0, rt = '') => {
     const f = document.createElement('iframe');
     f.src = rt ? `https://rutube.ru/play/embed/${rt}?autoplay=1${+s ? `&t=${s}` : ''}` : `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0${+s ? `&start=${s}` : ''}`;
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write'; f.allowFullscreen = true; f.title = 'Видео'; f.referrerPolicy = 'strict-origin-when-cross-origin'; return f;
   };
-  $('button.play')?.addEventListener('click', ev => { const { id, rt } = ev.currentTarget.dataset; ev.currentTarget.replaceWith(tube(id, 0, rt)); });
+  $('button.play')?.addEventListener('click', async ev => { const b = ev.currentTarget, { id, rt } = b.dataset; b.replaceWith(tube(id, 0, rt && !(await ytOk) ? rt : '')); });
+  $('.video .alt')?.addEventListener('click', ev => { const v = ev.currentTarget.closest('.video'); (v.querySelector('.play, iframe')).replaceWith(tube('', 0, ev.currentTarget.dataset.rt)); ev.currentTarget.remove(); });
 
   // большой ролик: играет на месте картинки, части переключают секунду; с карты открывается поверх неё
-  document.addEventListener('click', ev => {
-    const b = ev.target.closest('button[data-film]'); if (!b) return; const { film, sec } = b.dataset, rt = b.dataset.rt || b.closest('#mapcard')?.dataset.rt || '';
+  document.addEventListener('click', async ev => {
+    const b = ev.target.closest('button[data-film]'); if (!b) return; const { film, sec } = b.dataset;
+    let rt = b.dataset.rt || b.closest('#mapcard')?.dataset.rt || ''; if (rt && await ytOk) rt = '';
     if (b.closest('#mapcard')) {
       if ('shut' in b.closest('#mapcard').dataset) { open(`https://www.youtube.com/watch?v=${film}&t=${sec}s`, '_blank', 'noopener'); return; }
       const d = document.createElement('dialog'); d.className = 'cine'; d.innerHTML = '<button>Закрыть</button><div></div>'; d.lastChild.append(tube(film, sec, rt));
